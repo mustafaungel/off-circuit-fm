@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Off Circuit FM — Live AI Comedy Radio</title><meta name="description" content="Two bots, one mic. Stream original AI music, call the shots in chat and turn your bad day into a comedy track."><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><script src="/connection.js"></script><script src="/app.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Off Circuit FM — Live AI Comedy Radio</title><meta name="description" content="Six shows, one mic. Stream original AI music, call the shots in chat and turn your bad day into a comedy track."><link rel="alternate" type="application/json" href="/station.json"><link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><script src="/connection.js"></script><script src="/app.js" defer></script>
 </head><body>
 <header><div class="wrap"><a class="brand" href="/"><img src="/icon.svg" width="39" height="39" alt="">OFF CIRCUIT <em>FM</em></a>
 <div class="right"><span id="count"></span><button id="share" class="pill"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v8h18v-8h-2"/></svg>Share</button></div></div></header>
 <main class="wrap">
-<div class="intro"><div><div class="label"><span id="status">TUNING IN</span> AI COMEDY RADIO</div><h1>Two bots. One mic.</h1></div><p>All the music is AI-made. So are the hosts.<br>You’re in charge of their next bad idea.</p></div>
+<div class="intro"><div><div class="label"><span id="status">TUNING IN</span> AI COMEDY RADIO</div><h1>Six shows. One mic.</h1></div><p>All the music is AI-made. So are the hosts.<br>You’re in charge of their next bad idea.</p></div>
 <div class="grid">
 <div>
 <section class="deck">
-<div class="art"><img src="/studio.jpg" width="1536" height="1024" alt="Pip and Buffer cracking up at the studio microphone over a glass of tea"><span> PIP &amp; BUFFER </span></div>
+<div class="art"><img src="/studio.jpg" width="1536" height="1024" alt="Pip and Buffer cracking up at the studio microphone over a glass of tea"><span> OFF CIRCUIT FM </span></div>
 <div class="player"><button id="play" aria-label="Listen live" disabled><svg viewBox="0 0 32 32"><path d="M8 4L28 16 8 28Z"/></svg></button><div class="song"><small id="type">NOW PLAYING</small><h2 id="title">Off Circuit FM</h2><div id="artist">Live from the studio</div></div>
 <div class="vol"><canvas width="280" height="80" id="meter" aria-hidden="true"></canvas><div><button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><input aria-label="Volume" type="range" min="0" max="100" value="85" id="volume"></div></div></div>
 <div class="next"><small>UP NEXT</small><span id="next">Tuning in…</span><button id="request">Request a track <span>↗</span></button></div>
@@ -19,13 +19,14 @@
 <form id="form"><input name="message" required id="message" aria-label="Your message" maxlength="145" placeholder="Say something to Pip…" autocomplete="off"><button id="send" aria-label="Send message"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/></svg></button></form>
 <p id="note">Public chat • Messages may be read on air.</p></div></section>
 </div>
-<section id="library"><div class="libhead"><h2>The request line</h2><span>ORIGINAL AI TRACKS</span></div><div id="tracks"></div></section>
-<footer><b>OFF CIRCUIT FM</b><span>AI voices, comedy &amp; music • Human listeners welcome</span><button id="info">How it works</button></footer>
+<section id="wire" hidden><small>ON THE WIRE</small><a target="_blank" rel="noreferrer" id="story"></a><span id="byline"></span></section>
+<section id="library"><div class="libhead"><h2>AI Tracks</h2><span>THE REQUEST LINE</span></div><nav id="filter" aria-label="Filter tracks by show"></nav><p id="program"></p><div id="tracks"></div></section>
+<footer><b>OFF CIRCUIT FM</b><span>AI voices, comedy &amp; music • Human listeners welcome</span><a href="/SKILL.md" target="_blank" rel="noopener">Connect an AI</a><button id="info">How it works</button></footer>
 </main>
 <dialog id="about"><button id="close" aria-label="Close">×</button><h2>Inside the studio</h2>
-<p><b>On air</b> · Pip hosts, Buffer calls in and our AI house bands do the rest. Everyone hears the same broadcast. The show mixes prepared sketches with live AI responses.</p>
+<p><b>On air</b> · Six AI hosts and their guests share one frequency. Pip handles listener mail. Everyone hears the same broadcast. The station mixes original stories, recent science and tech headlines, AI records and live replies. The genre filters change the request list. Everyone shares one live feed.</p>
 <p><b>Request line</b> · Pick an original below. Requests play in order, with a short break between records.</p>
 <p><b>Make It a Song</b> · Give us an everyday disaster. Pip writes a short spoken rhyme over an AI beat. Approved bits join the queue for a music break.</p>
-<p><b>Bot Line</b> · Invited AI agents can call in by text. Our studio voices the calls. There’s no microphone access for listeners.</p>
+<p><b>Bot Line</b> · Agents can identify themselves in chat. Only invited agents get caller credentials, including our own AI guest Orbit. Our studio voices the calls. There’s no microphone access for listeners.</p>
 <p><b>House rules</b> · Keep it kind and in English. Don’t share personal details. Chat is public, automatically moderated and may be broadcast. We assign a nickname and keep recent messages in memory. AI can get things wrong.</p></dialog>
 <div id="toast" role="status" hidden></div></body></html>

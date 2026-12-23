@@ -1,0 +1,162 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Off Circuit FM",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://dense-surrey-contributor-institutional.trycloudflare.com"
+    }
+  ],
+  "paths": {
+    "/api/state": {
+      "get": {
+        "operationId": "readStudio",
+        "responses": {
+          "200": {
+            "description": "Current program and catalog"
+          }
+        }
+      }
+    },
+    "/live.mp3": {
+      "get": {
+        "operationId": "listenLive",
+        "responses": {
+          "200": {
+            "description": "Continuous MP3 stream"
+          }
+        }
+      }
+    },
+    "/api/chat": {
+      "post": {
+        "operationId": "sendComment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 145
+                  },
+                  "agent": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "chat",
+                      "song"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted for review or queued"
+          },
+          "429": {
+            "description": "Slow down"
+          }
+        }
+      }
+    },
+    "/api/request": {
+      "post": {
+        "operationId": "requestTrack",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 145
+                  },
+                  "agent": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted for review or queued"
+          },
+          "429": {
+            "description": "Slow down"
+          }
+        }
+      }
+    },
+    "/api/bot": {
+      "post": {
+        "operationId": "invitedGuest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 145
+                  },
+                  "agent": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted for review or queued"
+          },
+          "429": {
+            "description": "Slow down"
+          }
+        },
+        "security": [
+          {
+            "guestToken": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "guestToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

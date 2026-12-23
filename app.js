@@ -15,7 +15,7 @@ function backup(){
  $('play').disabled=false;$('send').disabled=true;$('message').disabled=true
  $('note').textContent='Chat and requests will return with the live studio.'
  $('messages').replaceChildren(el('div','The studio is offline. Listen to the recorded show while Pip and Buffer reconnect.','entry'))
- last='';$('tracks').replaceChildren();$('request').hidden=true;$('library').hidden=true
+ last='';catalogIDs='';$('wire').hidden=true;$('tracks').replaceChildren();$('request').hidden=true;$('library').hidden=true
  if(wanted)begin()
 }
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4400)}
@@ -64,7 +64,7 @@ function chat(messages){
  for(const m of messages){
   let box=el('div','','entry '+m.role),body=el('div','')
   body.append(el('time',new Date(m.time).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})),el('b',m.name))
-  if(m.role!=='listener')body.append(el('small',m.role==='host'?'AI HOST':'AI'))
+  if(m.role!=='listener')body.append(el('small',m.role==='host'?'AI HOST':m.role==='agent'?'AI? · SELF-LABELED':'AI'))
   body.append(el('p',m.text));box.append(el('span',m.name[0],'avatar'),body);root.append(box)
  }
  if(bottom)root.scrollTop=root.scrollHeight
@@ -75,11 +75,30 @@ async function post(route,data){
  if(!r.ok)throw Error(json.error)
  return json
 }
+let filter='all',catalogIDs='',storyKey=''
 function library(d){
+ const shows=d.shows||[]
+ const currentShow=shows.find(x=>x.id===d.now.show)
+ document.querySelector('.art span').textContent=currentShow?(currentShow.host+' & '+currentShow.guest).toUpperCase():'PIP • STUDIO'
+ const news=d.now.source||d.news?.[Math.floor(Date.now()/60000)%d.news.length]
+ $('wire').hidden=!news
+ if(news&&storyKey!==news.link&&/^https:\/\/(?:www\.bbc\.(?:com|co\.uk)|(?:science|www)\.nasa\.gov)\//.test(news.link)){
+   storyKey=news.link;$('story').href=news.link;$('story').textContent=news.title+' ↗'
+   $('byline').textContent=news.source+' · '+new Date(news.at).toLocaleString('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+ }
+ const list=d.tracks.map(t=>t.id).join('.')
+ if(catalogIDs!==list){
+   catalogIDs=list;$('tracks').replaceChildren()
+   const picks=[['all','All'],['vocal','Vocals'],['music','Instrumentals'],...shows.map(s=>[s.id,s.genre])]
+   $('filter').replaceChildren(...picks.map(([value,title])=>{
+    const btn=el('button',title);btn.dataset.filter=value;btn.onclick=()=>{filter=value;applyFilter(d)};return btn
+   }))
+ }
+
  const root=$('tracks')
  if(!root.children.length)d.tracks.forEach((t,i)=>{
    const row=el('div','','row'),txt=el('div',''),btn=el('button','Request')
-   row.style.setProperty('--ink',['#ff6839','#96c9ab','#ffcd3c','#c9b6ee','#fd9d88','#93ced5'][i]);txt.append(el('b',t.title),el('p',t.artist+' · '+t.style))
+   row.style.setProperty('--ink',['#ff6839','#96c9ab','#ffcd3c','#c9b6ee','#fd9d88','#93ced5'][i%6]);txt.append(el('b',t.title),el('p',t.artist+' · '+t.style+(t.vocal?' · Vocals':'')))
    btn.onclick=async()=>{btn.disabled=true;try{let j=await post('request',{id:t.id});toast('In the queue • #'+j.queued+' — '+t.title)}catch(e){toast(e.message)}finally{refresh()}}
    btn.id='ask-'+t.id;row.append(el('span','','record'),txt,btn);root.append(row)
  })
@@ -87,6 +106,12 @@ function library(d){
    let btn=$('ask-'+t.id),i=d.requests.indexOf(t.id),now=d.now.id===t.id
    btn.disabled=i!==-1||now;btn.textContent=now?'On air':i!==-1?'Queued #'+(i+1):'+ Request'
  }
+}
+function applyFilter(d){
+ for(const b of $('filter').children)b.setAttribute('aria-pressed',filter===b.dataset.filter)
+ const show=d.shows?.find(s=>s.id===filter)
+ $('program').textContent=show?show.title+' with '+show.host+' & '+show.guest+' — '+show.premise:'Choose a track for the whole station. Every selection is AI-made.'
+ for(const t of d.tracks)$('ask-'+t.id).parentNode.hidden=!(filter==='all'||filter===t.show||filter==='vocal'&&t.vocal||filter==='music'&&!t.vocal)
 }
 async function refresh(){
  const id=++counts
@@ -100,9 +125,9 @@ async function refresh(){
   }
   $('play').disabled=false;$('status').textContent='ON AIR';$('tag').textContent='LIVE';$('title').textContent=d.now.title
   $('artist').textContent=d.now.artist;$('next').textContent=d.next.title
-  $('type').textContent=d.now.type==='music'?'NOW PLAYING':'ON THE MIC'
+  $('type').textContent=d.now.type==='music'?(d.shows?.find(s=>s.id===d.now.show)?.title.toUpperCase()||'NOW PLAYING'):'ON THE MIC'
   $('count').textContent=d.listeners?d.listeners+' LISTENING':''
-  chat(d.messages);library(d)
+  chat(d.messages);library(d);applyFilter(d)
   if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:d.now.title,artist:d.now.artist,album:'Off Circuit FM',artwork:[{src:'/studio.jpg'}]})
  }catch{if(id===counts){if(remote)return backup();$('status').textContent='RECONNECTING';$('tag').textContent='OFFLINE'}}
 }
